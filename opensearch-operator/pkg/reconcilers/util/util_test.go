@@ -200,4 +200,60 @@ var _ = Describe("Additional volumes", func() {
 			Expect(volumeMount[0].SubPath).To(BeEmpty())
 		})
 	})
+
+	When("NFS volume is added with all fields", func() {
+		It("Should have NFSVolumeSource fields correctly set", func() {
+			volumeConfigs[0].NFS = &v1.NFSVolumeSource{
+				Server:   "192.168.1.100",
+				Path:     "/export/data",
+				ReadOnly: true,
+			}
+
+			volume, _, _, _ := CreateAdditionalVolumes(mockClient, namespace, volumeConfigs)
+			Expect(volume[0].NFS.Server).To(Equal("192.168.1.100"))
+			Expect(volume[0].NFS.Path).To(Equal("/export/data"))
+			Expect(volume[0].NFS.ReadOnly).To(BeTrue())
+		})
+	})
+
+	When("NFS volume is added with minimal fields", func() {
+		It("Should have NFSVolumeSource fields correctly set and ReadOnly defaulted", func() {
+			volumeConfigs[0].NFS = &v1.NFSVolumeSource{
+				Server: "nfs.example.com",
+				Path:   "/shared",
+			}
+
+			volume, _, _, _ := CreateAdditionalVolumes(mockClient, namespace, volumeConfigs)
+			Expect(volume[0].NFS.Server).To(Equal("nfs.example.com"))
+			Expect(volume[0].NFS.Path).To(Equal("/shared"))
+			Expect(volume[0].NFS.ReadOnly).To(BeFalse())
+		})
+	})
+
+	When("NFS volume is added with subPath", func() {
+		It("Should have the subPath set", func() {
+			volumeConfigs[0].NFS = &v1.NFSVolumeSource{
+				Server: "192.168.1.100",
+				Path:   "/export/data",
+			}
+			volumeConfigs[0].SubPath = "c"
+
+			_, volumeMount, _, _ := CreateAdditionalVolumes(mockClient, namespace, volumeConfigs)
+			Expect(volumeMount[0].MountPath).To(Equal("myPath/a/b"))
+			Expect(volumeMount[0].SubPath).To(Equal("c"))
+		})
+	})
+
+	When("NFS volume is added without subPath", func() {
+		It("Should not have the subPath set", func() {
+			volumeConfigs[0].NFS = &v1.NFSVolumeSource{
+				Server: "192.168.1.100",
+				Path:   "/export/data",
+			}
+
+			_, volumeMount, _, _ := CreateAdditionalVolumes(mockClient, namespace, volumeConfigs)
+			Expect(volumeMount[0].MountPath).To(Equal("myPath/a/b"))
+			Expect(volumeMount[0].SubPath).To(BeEmpty())
+		})
+	})
 })

@@ -776,6 +776,13 @@ AdditionalVolume object define additional volume and volumeMount
       <td>false</td>
       <td>-</td>
     </tr><tr>
+      <td><b>nfs</b></td>
+      <td>corev1.NFSVolumeSource</td>
+      <td>Defines the NFS object to be mounted</td>
+      <td>false</td>
+      <td>-</td>
+    </tr>
+    </tr><tr>
       <td><b>csi</b></td>
       <td>corev1.CSIVolumeSource</td>
       <td>Defines the CSI object to be mounted</td>

@@ -146,6 +146,11 @@ func (in *AdditionalVolume) DeepCopyInto(out *AdditionalVolume) {
 		*out = new(corev1.EmptyDirVolumeSource)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.NFS != nil {
+		in, out := &in.NFS, &out.NFS
+		*out = new(corev1.NFSVolumeSource)
+		(*in).DeepCopyInto(*out)
+	}
 	if in.CSI != nil {
 		in, out := &in.CSI, &out.CSI
 		*out = new(corev1.CSIVolumeSource)
